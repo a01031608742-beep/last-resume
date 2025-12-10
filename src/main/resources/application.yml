@@ -1,0 +1,60 @@
+####################################
+# Port & Project Name
+####################################
+server:
+  port: 8080                    # ?? ??
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: SBB
+
+  devtools:
+    livereload:
+      enabled: true
+      port: 35729
+    restart:
+      enabled: true
+
+  ####################################
+  # MySQL ??
+  ####################################
+  datasource:
+    driver-class-name: org.mariadb.jdbc.Driver
+    url: jdbc:mariadb://localhost:3308/b_mid
+    username: root
+    password: 1111
+
+  ####################################
+  # JPA ??
+  ####################################
+  jpa:
+    open-in-view: true      #
+    hibernate:
+      ddl-auto: update      # Temporarily set to 'create' to rebuild schema cleanly. Change back to 'update' after first run.
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy # ?????? ?????? ??
+    show-sql: true          # SQL ?? ??
+    properties:
+      hibernate:
+        format_sql: true    # SQL ??? ??
+
+  security:
+    user:
+      name: test
+      password: 1111
+      roles: USER
+
+logging:
+  level:
+    org:
+      hibernate:
+        type:
+          descriptor:
+            sql: trace
+        orm:
+          jdbc:
+            bind: trace

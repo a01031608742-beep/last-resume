@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+
+<div layout:fragment="content" class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-primary text-white py-3">
+                    <h3 class="mb-0 fw-bold">
+                        <i class="bi bi-file-earmark-text me-2"></i>
+                        <span th:text="${resumeId != null ? 'Edit Resume' : 'Create New Resume'}">Create Resume</span>
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="${resumeId != null} ? @{|/resume/modify/${resumeId}|} : @{/resume/create}" 
+                          th:object="${resumeDto}" 
+                          method="post">
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-bold">Title <span class="text-danger">*</span></label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="title" 
+                                   th:field="*{title}"
+                                   placeholder="e.g., Software Engineer Resume"
+                                   required>
+                            <div th:if="${#fields.hasErrors('title')}" class="text-danger small mt-1">
+                                <span th:errors="*{title}">Title error</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="profileImageUrl" class="form-label fw-bold">Profile Image URL</label>
+                            <input type="url" 
+                                   class="form-control" 
+                                   id="profileImageUrl" 
+                                   th:field="*{profileImageUrl}"
+                                   placeholder="https://example.com/your-photo.jpg">
+                            <small class="text-muted">Paste a link to your profile photo</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="intro" class="form-label fw-bold">Introduction <span class="text-danger">*</span></label>
+                            <textarea class="form-control" 
+                                      id="intro" 
+                                      th:field="*{intro}"
+                                      rows="5"
+                                      placeholder="Write a brief introduction about yourself..."
+                                      required></textarea>
+                            <div th:if="${#fields.hasErrors('intro')}" class="text-danger small mt-1">
+                                <span th:errors="*{intro}">Introduction error</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="skills" class="form-label fw-bold">Skills <span class="text-danger">*</span></label>
+                            <textarea class="form-control" 
+                                      id="skills" 
+                                      th:field="*{skills}"
+                                      rows="4"
+                                      placeholder="List your skills (e.g., Java, Spring Boot, React, MySQL...)"
+                                      required></textarea>
+                            <small class="text-muted">Separate skills with commas or new lines</small>
+                            <div th:if="${#fields.hasErrors('skills')}" class="text-danger small mt-1">
+                                <span th:errors="*{skills}">Skills error</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="experience" class="form-label fw-bold">Experience <span class="text-danger">*</span></label>
+                            <textarea class="form-control" 
+                                      id="experience" 
+                                      th:field="*{experience}"
+                                      rows="6"
+                                      placeholder="Describe your work experience, projects, and achievements..."
+                                      required></textarea>
+                            <div th:if="${#fields.hasErrors('experience')}" class="text-danger small mt-1">
+                                <span th:errors="*{experience}">Experience error</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a th:href="@{/resume/list}" class="btn btn-secondary btn-lg px-4">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <i class="bi bi-check-circle me-2"></i>
+                                <span th:text="${resumeId != null ? 'Update Resume' : 'Create Resume'}">Create Resume</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>
+

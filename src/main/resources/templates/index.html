@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layouts/layout}">
+
+<th:block layout:fragment="css">
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* Override content margins for full-width sections */
+        .home-page-content {
+            margin: 0 !important;
+            padding: 0;
+        }
+        
+        /* Hero Section with Animated Background */
+        .hero-section {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat;
+            opacity: 0.3;
+            animation: zoomIn 20s ease-in-out infinite alternate;
+        }
+        
+        @keyframes zoomIn {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .floating-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Statistics Section */
+        .stats-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-section::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: movePattern 20s linear infinite;
+        }
+        
+        @keyframes movePattern {
+            from { transform: translate(0, 0); }
+            to { transform: translate(50px, 50px); }
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+        
+        /* Features Section */
+        .features-section {
+            padding: 100px 0;
+            background: #f8f9fa;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .feature-card:hover::before {
+            left: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+        
+        .feature-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: rotate(360deg) scale(1.1);
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-section::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: rotatePattern 30s linear infinite;
+        }
+        
+        @keyframes rotatePattern {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .btn-animated {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-animated::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn-animated:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-animated span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .stat-number {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</th:block>
+
+<div layout:fragment="content" class="home-page-content">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row justify-content-center text-center text-white hero-content">
+                <div class="col-lg-10" data-aos="fade-up" data-aos-duration="1000">
+                    <div class="floating-icon mb-4">
+                        <i class="bi bi-file-earmark-person" style="font-size: 5rem; color: rgba(255,255,255,0.9);"></i>
+                    </div>
+                    <h1 class="hero-title mb-4">
+                        전문적인 이력서 포트폴리오를 만들어보세요
+                    </h1>
+                    <p class="lead mb-5 fs-4" style="color: rgba(255,255,255,0.95);">
+                        멋진 이력서를 만들고 잠재적 고용주에게 포트폴리오를 선보이세요.<br>
+                        전문적인 온라인 존재감으로 경쟁에서 돋보이세요.
+                    </p>
+                    <div class="d-flex gap-3 justify-content-center flex-wrap" data-aos="fade-up" data-aos-delay="300">
+                        <a th:href="@{/resume/create}" 
+                           sec:authorize="isAuthenticated()"
+                           class="btn btn-light btn-lg px-5 py-3 rounded-pill shadow-lg btn-animated">
+                            <span><i class="bi bi-plus-circle me-2"></i>시작하기</span>
+                        </a>
+                        <a th:href="@{/member/login}" 
+                           sec:authorize="isAnonymous()"
+                           class="btn btn-light btn-lg px-5 py-3 rounded-pill shadow-lg btn-animated">
+                            <span><i class="bi bi-box-arrow-in-right me-2"></i>로그인</span>
+                        </a>
+                        <a th:href="@{/question/list}" 
+                           class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill btn-animated">
+                            <span><i class="bi bi-question-circle me-2"></i>Q&A 둘러보기</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="stats-section">
+        <div class="container position-relative" style="z-index: 1;">
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="stat-card">
+                        <div class="stat-number" data-count th:text="${resumeCount}">0</div>
+                        <div class="stat-label">
+                            <i class="bi bi-file-earmark-text me-2"></i>등록된 이력서
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="stat-card">
+                        <div class="stat-number" data-count th:text="${questionCount}">0</div>
+                        <div class="stat-label">
+                            <i class="bi bi-question-circle me-2"></i>질문과 답변
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="stat-card">
+                        <div class="stat-number" data-count th:text="${memberCount}">0</div>
+                        <div class="stat-label">
+                            <i class="bi bi-people me-2"></i>활성 사용자
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-12" data-aos="fade-up">
+                    <h2 class="display-4 fw-bold text-dark mb-3">왜 우리 플랫폼을 선택해야 할까요?</h2>
+                    <p class="text-muted lead fs-5">전문적인 이력서를 만들기 위해 필요한 모든 것</p>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">쉬운 이력서 작성</h4>
+                        <p class="text-muted">
+                            직관적인 빌더로 몇 분 안에 전문적인 이력서를 만드세요. 
+                            디자인 기술이 필요 없습니다.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-palette-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">아름다운 템플릿</h4>
+                        <p class="text-muted">
+                            현대적이고 전문적인 템플릿 중에서 선택하여 
+                            채용 담당자에게 돋보이는 이력서를 만드세요.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-shield-check-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">안전하고 비공개</h4>
+                        <p class="text-muted">
+                            데이터는 안전하게 보관됩니다. 여러 이력서를 관리하고 
+                            누가 볼 수 있는지 제어하세요.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-cloud-upload-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">클라우드 저장</h4>
+                        <p class="text-muted">
+                            언제 어디서나 접근 가능한 클라우드 저장소로 
+                            이력서를 안전하게 보관하세요.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="500">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-chat-dots-fill"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Q&A 커뮤니티</h4>
+                        <p class="text-muted">
+                            다른 사용자들과 질문하고 답변하며 
+                            이력서 작성에 대한 조언을 얻으세요.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4" data-aos="fade-up" data-aos-delay="600">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">포트폴리오 관리</h4>
+                        <p class="text-muted">
+                            여러 이력서를 체계적으로 관리하고 
+                            경력 성장을 추적하세요.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section text-white text-center">
+        <div class="container position-relative" style="z-index: 1;">
+            <div class="row justify-content-center" data-aos="zoom-in">
+                <div class="col-lg-8">
+                    <h2 class="display-4 fw-bold mb-4">지금 바로 시작하세요</h2>
+                    <p class="lead mb-5 fs-5" style="color: rgba(255,255,255,0.9);">
+                        전문적인 이력서를 만들고 새로운 기회를 잡아보세요
+                    </p>
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+                        <a th:href="@{/resume/create}" 
+                           sec:authorize="isAuthenticated()"
+                           class="btn btn-light btn-lg px-5 py-3 rounded-pill shadow-lg btn-animated">
+                            <span><i class="bi bi-plus-circle me-2"></i>이력서 만들기</span>
+                        </a>
+                        <a th:href="@{/member/login}" 
+                           sec:authorize="isAnonymous()"
+                           class="btn btn-light btn-lg px-5 py-3 rounded-pill shadow-lg btn-animated">
+                            <span><i class="bi bi-box-arrow-in-right me-2"></i>회원가입</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block layout:fragment="script">
+    <!-- AOS Animation Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+        
+        // Animated counter for statistics
+        function animateCounter(element) {
+            const target = parseInt(element.getAttribute('data-count')) || parseInt(element.textContent);
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 16);
+        }
+        
+        // Trigger counter animation when stats section is visible
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(stat => {
+                        if (!stat.classList.contains('animated')) {
+                            stat.classList.add('animated');
+                            animateCounter(stat);
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const statsSection = document.querySelector('.stats-section');
+            if (statsSection) {
+                observer.observe(statsSection);
+            }
+        });
+    </script>
+</th:block>
+</html>

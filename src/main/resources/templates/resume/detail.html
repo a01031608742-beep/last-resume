@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layouts/layout}">
+
+<div layout:fragment="content" class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Resume Paper Style Card -->
+            <div class="card border-0 shadow-lg" style="background-color: #ffffff;">
+                <div class="card-body p-5">
+                    <!-- Header with Title -->
+                    <div class="text-center mb-5 pb-4 border-bottom">
+                        <h1 class="display-4 fw-bold text-dark mb-2" th:text="${resume.title}">Resume Title</h1>
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            Created: <span th:text="${#temporals.format(resume.created, 'MMMM dd, yyyy')}">January 1, 2025</span>
+                        </p>
+                    </div>
+
+                    <div class="row">
+                        <!-- Left Column: Profile & Contact -->
+                        <div class="col-md-4 border-end pe-4">
+                            <!-- Profile Image -->
+                            <div class="text-center mb-4">
+                                <img th:if="${resume.profileImageUrl != null and !resume.profileImageUrl.isEmpty()}"
+                                     th:src="${resume.profileImageUrl}"
+                                     alt="Profile Photo"
+                                     class="img-fluid rounded-circle shadow-sm mb-3"
+                                     style="width: 200px; height: 200px; object-fit: cover;">
+                                <div th:if="${resume.profileImageUrl == null or resume.profileImageUrl.isEmpty()}"
+                                     class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                     style="width: 200px; height: 200px;">
+                                    <i class="bi bi-person-circle text-muted" style="font-size: 150px;"></i>
+                                </div>
+                                <h4 class="fw-bold text-dark" th:text="${resume.author.username}">Name</h4>
+                                <p class="text-muted mb-0" th:text="${resume.author.email}">email@example.com</p>
+                            </div>
+
+                            <!-- Contact Info Section -->
+                            <div class="mb-4">
+                                <h5 class="fw-bold text-primary mb-3">
+                                    <i class="bi bi-person-badge me-2"></i>Contact Information
+                                </h5>
+                                <ul class="list-unstyled">
+                                    <li class="mb-2">
+                                        <i class="bi bi-envelope text-primary me-2"></i>
+                                        <span th:text="${resume.author.email}">email@example.com</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-gender-ambiguous text-primary me-2"></i>
+                                        <span th:text="${resume.author.gender}">Gender</span>
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="bi bi-building text-primary me-2"></i>
+                                        <span th:text="${resume.author.department}">Department</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Content -->
+                        <div class="col-md-8 ps-4">
+                            <!-- Introduction Section -->
+                            <div class="mb-5">
+                                <h3 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                    <i class="bi bi-person-lines-fill text-primary me-2"></i>Introduction
+                                </h3>
+                                <p class="text-dark lh-lg" style="white-space: pre-wrap;" th:text="${resume.intro}">
+                                    Introduction text here...
+                                </p>
+                            </div>
+
+                            <!-- Skills Section -->
+                            <div class="mb-5">
+                                <h3 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                    <i class="bi bi-tools text-primary me-2"></i>Skills
+                                </h3>
+                                <div th:if="${resume.skills != null}">
+                                    <th:block th:each="skill : ${#strings.arraySplit(resume.skills, ',')}">
+                                        <span class="badge bg-primary me-2 mb-2" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                                            <span th:text="${#strings.trim(skill)}">Skill</span>
+                                        </span>
+                                    </th:block>
+                                </div>
+                            </div>
+
+                            <!-- Experience Section -->
+                            <div class="mb-4">
+                                <h3 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                    <i class="bi bi-briefcase text-primary me-2"></i>Experience
+                                </h3>
+                                <div class="text-dark lh-lg" style="white-space: pre-wrap;" th:text="${resume.experience}">
+                                    Experience text here...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons (for owner) -->
+                    <div sec:authorize="isAuthenticated()" 
+                         th:if="${#authentication.name == resume.author.username}"
+                         class="mt-5 pt-4 border-top">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a th:href="@{/resume/modify/{id}(id=${resume.id})}" 
+                               class="btn btn-success btn-lg">
+                                <i class="bi bi-pencil me-2"></i>Edit Resume
+                            </a>
+                            <a th:href="@{/resume/delete/{id}(id=${resume.id})}" 
+                               class="btn btn-danger btn-lg"
+                               onclick="return confirm('Are you sure you want to delete this resume?');">
+                                <i class="bi bi-trash me-2"></i>Delete Resume
+                            </a>
+                            <a th:href="@{/resume/list}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-arrow-left me-2"></i>Back to List
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</html>
+
